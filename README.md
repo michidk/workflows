@@ -431,3 +431,17 @@ behavior is tested with real temporary Git histories and git-cliff 2.14.2:
 ```sh
 ORCASTRATE=/path/to/orcastrate GIT_CLIFF=/path/to/git-cliff python3 -m unittest discover -s tests
 ```
+
+## Cloudflare Workers releases
+
+Use the frontmatter in `fixtures/node-cloudflare-workers.yml` alongside
+`common/release` for Bun projects. Publishing a stable vX.Y.Z release deploys
+the release commit. To retry or roll back, run **Deploy Cloudflare Worker**
+on the default branch and enter a published stable release tag.
+
+The consumer owns its Wrangler config, resources, CI and two package scripts.
+`build:cloudflare` builds without credentials. `deploy:cloudflare` deploys the
+built Worker using the locked Wrangler dependency. Configure the
+`CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret in the
+production environment. Scope the token to that account and the resources
+the Worker manages. Custom runners need the GitHub CLI on PATH.
