@@ -11,6 +11,11 @@
     "managerFilePatterns": ["/\\.github/workflows/[^/]+\\.ya?ml$/", "/^templates/.*\\.yml$/"]
   },
   "customManagers": [{
+    "description": "Update versions that Tera syntax hides from built-in managers; Orcastrate keeps downstream values on lines with this annotation",
+    "customType": "regex",
+    "managerFilePatterns": ["/^templates/.*\\.yml$/"],
+    "matchStrings": ["#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n[^\\n]*?(?<currentValue>\\d+(?:\\.\\d+)*)[^\\d\\n]*\\n"]
+  }, {
     "customType": "regex",
     "managerFilePatterns": ["/\\.github/workflows/.*\\.yml$/", "/^templates/.*\\.yml$/"],
     "matchStrings": ["github.com/rhysd/actionlint/cmd/actionlint@(?<currentValue>v[0-9.]+)"],

@@ -32,6 +32,7 @@ env:
 jobs:
   verify:
     name: Verify release
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-26.04") }}{% endif %}
     timeout-minutes: 20
     steps:
@@ -170,6 +171,7 @@ jobs:
   release:
     name: Create GitHub release
     needs: {% if library_only and build_workflow is not defined %}verify{% else %}build{% endif %}
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
     timeout-minutes: 10
     permissions:
@@ -240,6 +242,7 @@ jobs:
     name: Release complete
     if: always()
     needs: [verify, {% if not library_only or build_workflow is defined %}build, {% endif %}release]
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
     timeout-minutes: 5
     env:

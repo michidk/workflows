@@ -17,6 +17,7 @@ defaults:
 jobs:
   checks:
     name: Checks
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-24.04") }}{% endif %}
     timeout-minutes: {{ timeout_minutes | default(value=20) }}
     steps:
@@ -25,6 +26,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
+          # renovate: datasource=npm depName=bun
           bun-version: {{ bun_version | default(value="1.4.4") }}
       - name: Install dependencies
         run: bun install --frozen-lockfile

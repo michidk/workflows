@@ -66,6 +66,7 @@ jobs:
 
   lints:
     name: Lints
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-26.04") }}{% endif %}
     steps:
       - name: Checkout sources

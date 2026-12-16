@@ -25,6 +25,7 @@ env:
 jobs:
   validate-tag:
     name: Validate selected tag
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-24.04{% endif %}
     steps:
       - name: Require a release tag
@@ -40,6 +41,7 @@ jobs:
     name: Publish package
     needs: validate-tag
     if: ${{ "{{ github.event_name != 'release' || !github.event.release.prerelease }}" }}
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-24.04") }}{% endif %}
 {% if environment | default(value="") != "" %}    environment: {{ environment }}
 {% endif %}    steps:
@@ -52,6 +54,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
+          # renovate: datasource=node-version depName=node
           node-version: {{ node_version | default(value="24") }}
           registry-url: https://registry.npmjs.org
 
@@ -62,6 +65,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
+          # renovate: datasource=npm depName=bun
           bun-version: {{ bun_version | default(value="1.4.4") }}
 
       - name: Install dependencies
