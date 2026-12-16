@@ -1,0 +1,49 @@
+name: Deploy Cloudflare Worker
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to redeploy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'release' && !github.event.release.prerelease || github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch
+    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Verify published release
+        env:
+          GH_TOKEN: ${{ "{{ github.token }}" }}
+          TAG: ${{ "{{ github.event.release.tag_name || inputs.tag }}" }}
+          GH_REPO: ${{ "{{ github.repository }}" }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ "{{ github.event.release.tag_name && github.sha || format('refs/tags/{0}', inputs.tag) }}" }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build:cloudflare
+      - run: bun run deploy:cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ "{{ secrets.CLOUDFLARE_API_TOKEN }}" }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ "{{ vars.CLOUDFLARE_ACCOUNT_ID }}" }}
