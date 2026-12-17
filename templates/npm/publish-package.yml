@@ -55,7 +55,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # renovate: datasource=node-version depName=node
-          node-version: {{ node_version | default(value="24") }}
+          node-version: {{ node_version | default(value="26") }}
           registry-url: https://registry.npmjs.org
 
       - name: Install npm CLI with Trusted Publishing support
