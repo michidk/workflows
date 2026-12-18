@@ -349,7 +349,9 @@ The `node/ci` template supports Bun projects and installs dependencies with
 JavaScript formatter and linter; it runs through Reviewdog, producing PR
 annotations and failing the check when diagnostics remain. The command
 parameters are optional so repositories can keep their existing test,
-verification, and build commands.
+verification, and build commands. Set `node_version` when a command needs
+Node.js, and `typos: true` to check spelling with typos, as in
+`fixtures/node-bun-ci-node-typos.yml`.
 
 ## Python CI
 

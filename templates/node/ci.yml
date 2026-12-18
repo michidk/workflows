@@ -28,6 +28,12 @@ jobs:
         with:
           # renovate: datasource=npm depName=bun
           bun-version: {{ bun_version | default(value="1.4.5") }}
+{%- if node_version is defined %}
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: {{ node_version }}
+{%- endif %}
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Format and lint with Biome
@@ -36,6 +42,14 @@ jobs:
           reporter: github-check
           fail_on_error: true
           biome_flags: {{ formatter_flags | default(value=".") }}
+{%- if typos | default(value=false) %}
+      - name: Install typos
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
+        with:
+          tool: typos-cli
+      - name: Check spelling
+        run: typos
+{%- endif %}
 
 {% if lint_command | default(value="") != "" %}
       - name: Additional lint
