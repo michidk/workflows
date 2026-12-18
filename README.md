@@ -460,7 +460,8 @@ Cloudflare Worker Preview named `pr-<number>`, comments its URL on the pull
 request, and deletes it when the pull request closes. Set the `worker_name`
 parameter to the Worker's name, as in `fixtures/node-cloudflare-preview.yml`.
 
-It runs `build:cloudflare`, then `preview:cloudflare --preview-name pr-<number>`,
+It runs `build:cloudflare` with `CLOUDFLARE_PREVIEW_BUILD=true`, which
+Cloudflare's build tooling requires for prebuilt previews, then `preview:cloudflare --preview-name pr-<number>`,
 which must print the preview's JSON result, such as `cf previews deploy --prebuilt`.
 Two optional scripts run when present: `preview:prepare` before the build, with
 the Cloudflare credentials, to provision preview-only resources, and

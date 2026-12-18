@@ -43,6 +43,9 @@ jobs:
       - name: Prepare preview resources
         run: bun run --if-present preview:prepare
       - run: bun run build:cloudflare
+        env:
+          # Cloudflare's build tooling marks the output as a preview build.
+          CLOUDFLARE_PREVIEW_BUILD: "true"
       - name: Deploy preview
         id: deploy
         run: |
