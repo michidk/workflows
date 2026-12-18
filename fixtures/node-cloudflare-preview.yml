@@ -1,0 +1,5 @@
+# @orcastrate
+# template: node/cloudflare-preview
+# params:
+#   worker_name: example
+# @end-orcastrate

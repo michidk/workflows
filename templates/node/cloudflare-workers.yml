@@ -45,7 +45,24 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - run: bun install --frozen-lockfile
       - run: bun run build:cloudflare
-      - run: bun run deploy:cloudflare
+{%- if build_vars is defined %}
+        env:
+{%- for name in build_vars %}
+          {{ name }}: ${{ "{{ vars." ~ name ~ " }}" }}
+{%- endfor %}
+{%- endif %}
+{%- if worker_secrets is defined %}
+      - name: Prepare Worker secrets
+        env:
+{%- for name in worker_secrets %}
+          {{ name }}: ${{ "{{ secrets." ~ name ~ " }}" }}
+{%- endfor %}
+        run: |
+          set -euo pipefail
+          umask 077
+          jq --null-input '{ {% for name in worker_secrets %}{{ name }}: env.{{ name }}{% if not loop.last %}, {% endif %}{% endfor %} } | if any(.[]; (. // "") == "") then error("Every Worker secret must be set.") else . end' > "$RUNNER_TEMP/worker-secrets.json"
+{%- endif %}
+      - run: bun run deploy:cloudflare{% if worker_secrets is defined %} --secrets-file "$RUNNER_TEMP/worker-secrets.json"{% endif %}
         env:
           CLOUDFLARE_API_TOKEN: ${{ "{{ secrets.CLOUDFLARE_API_TOKEN }}" }}
           CLOUDFLARE_ACCOUNT_ID: ${{ "{{ vars.CLOUDFLARE_ACCOUNT_ID }}" }}

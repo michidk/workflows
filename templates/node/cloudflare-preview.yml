@@ -1,0 +1,94 @@
+name: Cloudflare Preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-preview-${{ "{{ github.event.pull_request.number }}" }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    # Fork and Dependabot runs cannot read the preview credentials.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    # renovate: datasource=github-runners depName=ubuntu
+    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
+    timeout-minutes: 20
+    environment:
+      name: preview
+      url: ${{ "{{ steps.deploy.outputs.url }}" }}
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ "{{ secrets.CLOUDFLARE_API_TOKEN }}" }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ "{{ vars.CLOUDFLARE_ACCOUNT_ID }}" }}
+      PR_NUMBER: ${{ "{{ github.event.pull_request.number }}" }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ "{{ github.event.pull_request.head.sha }}" }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          # renovate: datasource=node-version depName=node
+          node-version: 26
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - name: Prepare preview resources
+        run: bun run --if-present preview:prepare
+      - run: bun run build:cloudflare
+      - name: Deploy preview
+        id: deploy
+        run: |
+          set -euo pipefail
+          bun run --silent preview:cloudflare --preview-name "pr-$PR_NUMBER" > "$RUNNER_TEMP/preview.json"
+          url="$(jq --exit-status --raw-output '[.preview_urls[] | select(endswith(".workers.dev"))] | first // error("No workers.dev preview URL returned")' "$RUNNER_TEMP/preview.json")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview available at $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify preview
+        env:
+          PREVIEW_URL: ${{ "{{ steps.deploy.outputs.url }}" }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 -A 'Mozilla/5.0' "$PREVIEW_URL/" > /dev/null
+          bun run --if-present preview:verify
+      - name: Update preview comment
+        env:
+          GH_TOKEN: ${{ "{{ github.token }}" }}
+          GH_REPO: ${{ "{{ github.repository }}" }}
+          PREVIEW_URL: ${{ "{{ steps.deploy.outputs.url }}" }}
+          HEAD_SHA: ${{ "{{ github.event.pull_request.head.sha }}" }}
+        run: |
+          set -euo pipefail
+          printf 'Cloudflare preview for commit %s\n\n%s\n\nUpdates on each push and is removed when this PR closes.\n' "$HEAD_SHA" "$PREVIEW_URL" > "$RUNNER_TEMP/preview-comment.md"
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body-file "$RUNNER_TEMP/preview-comment.md"
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    # renovate: datasource=github-runners depName=ubuntu
+    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
+    timeout-minutes: 10
+    environment: preview
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ "{{ github.event.pull_request.head.sha }}" }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          # renovate: datasource=node-version depName=node
+          node-version: 26
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - name: Delete preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ "{{ secrets.CLOUDFLARE_API_TOKEN }}" }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ "{{ vars.CLOUDFLARE_ACCOUNT_ID }}" }}
+          PR_NUMBER: ${{ "{{ github.event.pull_request.number }}" }}
+        run: bunx cf previews delete "pr-$PR_NUMBER" --worker {{ worker_name }} --force

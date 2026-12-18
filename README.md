@@ -445,3 +445,27 @@ built Worker using the locked Wrangler dependency. Configure the
 `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret in the
 production environment. Scope the token to that account and the resources
 the Worker manages. Custom runners need the GitHub CLI on PATH.
+
+Two optional parameters keep project settings out of the workflow.
+`build_vars` lists production environment variables passed to
+`build:cloudflare`, such as public analytics IDs. `worker_secrets` lists
+production environment secrets uploaded with the Worker version through
+`deploy:cloudflare --secrets-file`; the deploy fails if any of them is empty.
+`fixtures/node-cloudflare-workers-secrets.yml` shows both.
+
+### Pull request previews
+
+`node/cloudflare-preview` deploys each same-repository pull request as a
+Cloudflare Worker Preview named `pr-<number>`, comments its URL on the pull
+request, and deletes it when the pull request closes. Set the `worker_name`
+parameter to the Worker's name, as in `fixtures/node-cloudflare-preview.yml`.
+
+It runs `build:cloudflare`, then `preview:cloudflare --preview-name pr-<number>`,
+which must print the preview's JSON result, such as `cf previews deploy --prebuilt`.
+Two optional scripts run when present: `preview:prepare` before the build, with
+the Cloudflare credentials, to provision preview-only resources, and
+`preview:verify` after the deploy, with `PREVIEW_URL`, for project smoke tests.
+The workflow first checks that the preview root responds. Configure the same
+`CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret in a
+`preview` environment, without production secrets. Fork and Dependabot pull
+requests get no preview.
