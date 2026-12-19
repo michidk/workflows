@@ -6,7 +6,8 @@ used by michidk repositories.
 
 [Updates](#how-updates-reach-repositories) · [Onboarding](#onboard-a-repository) ·
 [Runners](#runner-selection) · [Renovate](#renovate) · [Rust releases](#rust-releases) ·
-[Web releases](#web-application-releases) · [Container images](#container-images)
+[Web releases](#web-application-releases) · [Cloudflare Workers](#cloudflare-workers-releases) ·
+[Container images](#container-images)
 
 ## How updates reach repositories
 
@@ -34,7 +35,7 @@ The templates are grouped by workflow family:
 templates/
   common/   # workflows shared by any repository
   docker/   # OCI image build and publication
-  node/     # Node.js and Bun checks
+  node/     # Node.js and Bun checks, Cloudflare Workers deploys and previews
   npm/      # npm package publication
   python/   # Python projects using uv
   rust/     # Rust CI, release, publishing, and version bump workflows
@@ -441,9 +442,9 @@ Use the frontmatter in `fixtures/node-cloudflare-workers.yml` alongside
 the release commit. To retry or roll back, run **Deploy Cloudflare Worker**
 on the default branch and enter a published stable release tag.
 
-The consumer owns its Wrangler config, resources, CI and two package scripts.
+The consumer owns its Cloudflare config, resources, CI and two package scripts.
 `build:cloudflare` builds without credentials. `deploy:cloudflare` deploys the
-built Worker using the locked Wrangler dependency. Configure the
+built Worker using the consumer's locked Cloudflare CLI. Configure the
 `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret in the
 production environment. Scope the token to that account and the resources
 the Worker manages. Custom runners need the GitHub CLI on PATH.
