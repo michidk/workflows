@@ -26,7 +26,7 @@ jobs:
   validate-tag:
     name: Validate selected tag
     # renovate: datasource=github-runners depName=ubuntu
-    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-24.04{% endif %}
+    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}ubuntu-26.04{% endif %}
     steps:
       - name: Require a release tag
         run: |
@@ -42,7 +42,7 @@ jobs:
     needs: validate-tag
     if: ${{ "{{ github.event_name != 'release' || !github.event.release.prerelease }}" }}
     # renovate: datasource=github-runners depName=ubuntu
-    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-24.04") }}{% endif %}
+    runs-on: {% if custom_runner is defined %}{{ custom_runner }}{% else %}{{ runner_os | default(value="ubuntu-26.04") }}{% endif %}
 {% if environment | default(value="") != "" %}    environment: {{ environment }}
 {% endif %}    steps:
       - name: Checkout release sources
