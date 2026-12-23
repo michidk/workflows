@@ -50,6 +50,13 @@ class RunnerTest(unittest.TestCase):
                     expected = json.dumps(override) if isinstance(override, list) else override
                     self.assertEqual(actual, [expected] * len(runners))
 
+    def test_preview_installs_tools_only_on_custom_runners(self):
+        source = (ROOT / 'fixtures' / 'node-cloudflare-preview.yml').read_text()
+        self.assertNotIn('Install preview tools', self.render(source))
+        custom = self.render(source, 'self-hosted')
+        self.assertIn('apt-get install -y --no-install-recommends gh jq', custom)
+        self.assertLess(custom.index('Install preview tools'), custom.index('Deploy preview'))
+
     def test_platform_defaults_are_preserved(self):
         expectations = {
             'rust-ci-matrix.yml': ['macos-latest', 'windows-latest', 'runs-on: ${{ matrix.os }}'],

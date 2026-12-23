@@ -39,6 +39,13 @@ jobs:
           # renovate: datasource=node-version depName=node
           node-version: 26
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+{%- if custom_runner is defined %}
+      # Custom runner images may lack the GitHub CLI and jq used by the steps below.
+      - name: Install preview tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gh jq
+{%- endif %}
       - run: bun install --frozen-lockfile
       - name: Prepare preview resources
         run: bun run --if-present preview:prepare
