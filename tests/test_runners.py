@@ -55,6 +55,7 @@ class RunnerTest(unittest.TestCase):
         self.assertNotIn('Install preview tools', self.render(source))
         custom = self.render(source, 'self-hosted')
         self.assertIn('apt-get install -y --no-install-recommends gh jq', custom)
+        self.assertIn('https://cli.github.com/packages stable main', custom)
         self.assertLess(custom.index('Install preview tools'), custom.index('Deploy preview'))
 
     def test_platform_defaults_are_preserved(self):
