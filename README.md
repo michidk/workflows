@@ -416,8 +416,8 @@ git-cliff notes. It does not change package manifests or create version commits.
 The tag is the application release version.
 
 Each consumer owns `cliff.toml`, including its initial version and pre-1.0 bump
-policy, for example starting at `v0.1.0` and bumping features to a minor release
-and breaking changes to a major release, including before 1.0. Explicit bump choices
+policy. The `presets/cliff` preset bumps features to a minor release and breaking
+changes to a minor release before 1.0 and to a major release after it. Explicit bump choices
 override commit inference and start from `v0.0.0` before the first tag. Automatic
 mode skips histories without unreleased changelog entries. Rerunning for an
 already tagged revision resumes an incomplete release or leaves the published release unchanged. Tags never move.
