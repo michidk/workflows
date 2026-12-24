@@ -25,7 +25,7 @@ tag_pattern = '^v[0-9]+[.][0-9]+[.][0-9]+$'
 [bump]
 initial_tag = "v0.1.0"
 features_always_bump_minor = true
-breaking_always_bump_major = true
+breaking_always_bump_major = false
 '''
 
 
@@ -70,7 +70,7 @@ class ReleaseTest(unittest.TestCase):
     def test_automatic_bumps(self):
         self.git('tag', 'v0.1.0')
         for message, expected in [('fix: bug', 'v0.1.1'), ('feat: addition', 'v0.2.0'),
-                                  ('feat!: breaking API', 'v1.0.0')]:
+                                  ('feat!: breaking API', 'v0.2.0')]:
             self.commit(message)
             result, output = self.calculate()
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -106,7 +106,14 @@ class ReleaseTest(unittest.TestCase):
         self.commit('chore!: require a new runtime')
         result, output = self.calculate()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(output['tag'], 'v1.0.0')
+        self.assertEqual(output['tag'], 'v0.2.0')
+
+    def test_breaking_change_after_one_bumps_major(self):
+        self.git('tag', 'v1.2.3')
+        self.commit('feat!: breaking API')
+        result, output = self.calculate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output['tag'], 'v2.0.0')
 
     def test_unrelated_latest_tag_is_rejected(self):
         self.git('checkout', '-b', 'other')
